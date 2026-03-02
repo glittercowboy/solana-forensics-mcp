@@ -1,0 +1,267 @@
+{
+  "balances": {
+    "description": "SOL and token balance operations",
+    "operations": {
+      "get_sol_balance": {
+        "description": "Get native SOL balance for a wallet address",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Solana wallet address (base58)"},
+          "commitment": {"type": "string", "required": false, "description": "Commitment level: processed, confirmed, finalized", "default": "finalized"}
+        }
+      },
+      "get_token_accounts": {
+        "description": "Get all SPL token accounts and balances for a wallet",
+        "params": {
+          "owner": {"type": "string", "required": true, "description": "Owner wallet address"},
+          "mint": {"type": "string", "required": false, "description": "Filter by specific token mint address"},
+          "limit": {"type": "integer", "required": false, "description": "Max results (default 100, max 1000)", "default": 100},
+          "show_zero_balance": {"type": "boolean", "required": false, "description": "Include zero-balance accounts", "default": false}
+        }
+      }
+    }
+  },
+  "accounts": {
+    "description": "Account information operations",
+    "operations": {
+      "get_account_info": {
+        "description": "Get comprehensive account data including lamports, owner, data, executable status",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Account public key (base58)"},
+          "encoding": {"type": "string", "required": false, "description": "Data encoding: base58, base64, jsonParsed", "default": "jsonParsed"},
+          "commitment": {"type": "string", "required": false, "description": "Commitment level", "default": "finalized"}
+        }
+      },
+      "get_multiple_accounts": {
+        "description": "Get account info for multiple addresses in one call (max 100)",
+        "params": {
+          "addresses": {"type": "array", "required": true, "description": "Array of account public keys (base58), max 100"},
+          "encoding": {"type": "string", "required": false, "description": "Data encoding: base58, base64, jsonParsed", "default": "jsonParsed"}
+        }
+      }
+    }
+  },
+  "assets": {
+    "description": "NFT and digital asset operations (DAS API)",
+    "operations": {
+      "get_asset": {
+        "description": "Get detailed metadata for a specific NFT or token by mint address",
+        "params": {
+          "id": {"type": "string", "required": true, "description": "Asset mint address"}
+        }
+      },
+      "get_assets_by_owner": {
+        "description": "Get all NFTs, tokens, and compressed NFTs owned by a wallet",
+        "params": {
+          "owner_address": {"type": "string", "required": true, "description": "Wallet address"},
+          "page": {"type": "integer", "required": false, "description": "Page number (starts at 1)", "default": 1},
+          "limit": {"type": "integer", "required": false, "description": "Results per page (max 1000)", "default": 100},
+          "show_fungible": {"type": "boolean", "required": false, "description": "Include fungible tokens", "default": true},
+          "show_native_balance": {"type": "boolean", "required": false, "description": "Include SOL balance", "default": true}
+        }
+      },
+      "search_assets": {
+        "description": "Search assets with flexible filters (owner, creator, collection, compressed, etc.)",
+        "params": {
+          "owner_address": {"type": "string", "required": false, "description": "Filter by owner"},
+          "creator_address": {"type": "string", "required": false, "description": "Filter by creator"},
+          "collection": {"type": "string", "required": false, "description": "Filter by collection address"},
+          "compressed": {"type": "boolean", "required": false, "description": "Filter compressed NFTs only"},
+          "burnt": {"type": "boolean", "required": false, "description": "Include burnt assets", "default": false},
+          "limit": {"type": "integer", "required": false, "description": "Max results", "default": 100}
+        }
+      },
+      "get_asset_proof": {
+        "description": "Get Merkle proof for a compressed NFT (needed for on-chain transactions)",
+        "params": {
+          "id": {"type": "string", "required": true, "description": "Compressed asset ID"}
+        }
+      }
+    }
+  },
+  "transactions": {
+    "description": "Transaction history and parsing operations",
+    "operations": {
+      "get_parsed_transactions": {
+        "description": "Get human-readable parsed transactions by signature(s)",
+        "params": {
+          "signatures": {"type": "array", "required": true, "description": "Array of transaction signatures (max 100)"}
+        }
+      },
+      "get_transaction_history": {
+        "description": "Get parsed transaction history for an address",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Wallet address"},
+          "limit": {"type": "integer", "required": false, "description": "Max transactions to return", "default": 50},
+          "before": {"type": "string", "required": false, "description": "Get transactions before this signature"},
+          "type": {"type": "string", "required": false, "description": "Filter by type: TRANSFER, SWAP, NFT_SALE, etc."}
+        }
+      }
+    }
+  },
+  "fees": {
+    "description": "Priority fee estimation",
+    "operations": {
+      "get_priority_fee": {
+        "description": "Get optimal transaction priority fee based on network conditions",
+        "params": {
+          "account_keys": {"type": "array", "required": false, "description": "Account public keys to analyze"},
+          "priority_level": {"type": "string", "required": false, "description": "Level: Min, Low, Medium, High, VeryHigh", "default": "Medium"},
+          "include_all_levels": {"type": "boolean", "required": false, "description": "Return all fee levels", "default": true}
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "description": "Webhook management for real-time events",
+    "operations": {
+      "create_webhook": {
+        "description": "Create a webhook for real-time Solana event notifications",
+        "params": {
+          "webhook_url": {"type": "string", "required": true, "description": "URL to receive webhook events"},
+          "transaction_types": {"type": "array", "required": true, "description": "Types to monitor: NFT_SALE, TRANSFER, SWAP, ANY, etc."},
+          "account_addresses": {"type": "array", "required": true, "description": "Addresses to monitor (max 100,000)"},
+          "webhook_type": {"type": "string", "required": false, "description": "Type: enhanced, raw, discord", "default": "enhanced"}
+        }
+      },
+      "list_webhooks": {
+        "description": "List all configured webhooks",
+        "params": {}
+      },
+      "delete_webhook": {
+        "description": "Delete a webhook by ID",
+        "params": {
+          "webhook_id": {"type": "string", "required": true, "description": "Webhook ID to delete"}
+        }
+      }
+    }
+  },
+  "tokens": {
+    "description": "Token supply, holders, and signature queries",
+    "operations": {
+      "get_token_largest_accounts": {
+        "description": "Get top 20 largest token holders for a mint address",
+        "params": {
+          "mint": {"type": "string", "required": true, "description": "Token mint address (base58)"},
+          "commitment": {"type": "string", "required": false, "description": "Commitment level", "default": "finalized"}
+        }
+      },
+      "get_token_supply": {
+        "description": "Get total supply and decimals for a token mint",
+        "params": {
+          "mint": {"type": "string", "required": true, "description": "Token mint address (base58)"},
+          "commitment": {"type": "string", "required": false, "description": "Commitment level", "default": "finalized"}
+        }
+      },
+      "get_signatures_for_address": {
+        "description": "Get transaction signatures for any address (wallet, program, mint). Gateway primitive for forensics.",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Any Solana address (base58)"},
+          "limit": {"type": "integer", "required": false, "description": "Max signatures to return (max 1000)", "default": 100},
+          "before": {"type": "string", "required": false, "description": "Get signatures before this signature"},
+          "until": {"type": "string", "required": false, "description": "Get signatures until this signature"},
+          "commitment": {"type": "string", "required": false, "description": "Commitment level", "default": "finalized"}
+        }
+      }
+    }
+  },
+  "wallets": {
+    "description": "Wallet forensics and analysis",
+    "operations": {
+      "get_wallet_token_holdings": {
+        "description": "Get all SPL token holdings for a wallet with parsed balances",
+        "params": {
+          "owner": {"type": "string", "required": true, "description": "Wallet address (base58)"}
+        }
+      },
+      "get_wallet_sol_transfers": {
+        "description": "Get SOL transfers for a wallet with sender/receiver/amount details",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Wallet address (base58)"},
+          "limit": {"type": "integer", "required": false, "description": "Max transactions to analyze", "default": 20},
+          "before": {"type": "string", "required": false, "description": "Get transfers before this signature"}
+        }
+      }
+    }
+  },
+  "trading": {
+    "description": "DEX/swap analysis and trade history",
+    "operations": {
+      "get_token_trades": {
+        "description": "Get swap/trade transactions for a token mint with buyer/seller details",
+        "params": {
+          "mint": {"type": "string", "required": true, "description": "Token mint address (base58)"},
+          "limit": {"type": "integer", "required": false, "description": "Max trades to return", "default": 50}
+        }
+      },
+      "get_wallet_swaps": {
+        "description": "Get swap transactions for a wallet showing tokens traded",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Wallet address (base58)"},
+          "limit": {"type": "integer", "required": false, "description": "Max swaps to return", "default": 50}
+        }
+      }
+    }
+  },
+  "programs": {
+    "description": "Program account analysis",
+    "operations": {
+      "get_program_accounts": {
+        "description": "Get accounts owned by a program (REQUIRES filters to prevent timeout)",
+        "params": {
+          "program_id": {"type": "string", "required": true, "description": "Program public key (base58)"},
+          "filters": {"type": "array", "required": true, "description": "Array of filters: [{\"dataSize\": N}] or [{\"memcmp\": {\"offset\": N, \"bytes\": \"...\"}}]"},
+          "encoding": {"type": "string", "required": false, "description": "Data encoding", "default": "jsonParsed"}
+        }
+      }
+    }
+  },
+  "forensics": {
+    "description": "On-chain forensic analysis: holder distribution, creation tracing, bundle/MEV detection, funding traces, wash trading",
+    "operations": {
+      "analyze_holder_distribution": {
+        "description": "Analyze token holder concentration with Gini coefficient, top-10 %, and tier breakdown",
+        "params": {
+          "mint": {"type": "string", "required": true, "description": "Token mint address (base58)"}
+        }
+      },
+      "get_token_creation_info": {
+        "description": "Find the creation transaction for a token mint by walking to oldest signature",
+        "params": {
+          "mint": {"type": "string", "required": true, "description": "Token mint address (base58)"}
+        }
+      },
+      "detect_bundle_activity": {
+        "description": "Detect potential bundle/MEV activity by finding clusters of transactions in the same slot",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Address to analyze (base58)"},
+          "limit": {"type": "integer", "required": false, "description": "Max signatures to analyze", "default": 200},
+          "min_txs_per_slot": {"type": "integer", "required": false, "description": "Minimum transactions per slot to flag as bundle", "default": 3}
+        }
+      },
+      "trace_sol_funding": {
+        "description": "Trace SOL funding sources using BFS over transfer history (configurable hops)",
+        "params": {
+          "address": {"type": "string", "required": true, "description": "Target wallet address (base58)"},
+          "max_hops": {"type": "integer", "required": false, "description": "Maximum funding trace depth", "default": 3},
+          "max_txs_per_address": {"type": "integer", "required": false, "description": "Max transactions to analyze per address", "default": 20}
+        }
+      },
+      "find_common_funding": {
+        "description": "Find common SOL funding sources across multiple wallets (2-10 wallets)",
+        "params": {
+          "addresses": {"type": "array", "required": true, "description": "Array of wallet addresses to compare (2-10)"},
+          "max_hops": {"type": "integer", "required": false, "description": "Maximum funding trace depth", "default": 2},
+          "max_txs_per_address": {"type": "integer", "required": false, "description": "Max transactions per address", "default": 15}
+        }
+      },
+      "detect_wash_trading": {
+        "description": "Detect wash trading by finding cycles in token trade graphs via DFS",
+        "params": {
+          "mint": {"type": "string", "required": true, "description": "Token mint address (base58)"},
+          "limit": {"type": "integer", "required": false, "description": "Max swap transactions to analyze", "default": 50},
+          "max_cycle_length": {"type": "integer", "required": false, "description": "Maximum cycle length to detect", "default": 5}
+        }
+      }
+    }
+  }
+}
